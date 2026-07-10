@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Viaje Fácil" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Viaje Fácil</title>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <div class="eyebrow">PLANIFICADOR OFFLINE</div>
+      <h1>Viaje Fácil</h1>
+      <p>Tu viaje ordenado, visual y listo para usar.</p>
+    </div>
+    <button class="icon-btn" id="themeToggle" aria-label="Cambiar tema">◐</button>
+  </header>
+
+  <main>
+    <section id="homeView" class="view active">
+      <div class="hero-card">
+        <span class="pill">Funciona offline</span>
+        <span class="pill">Datos locales</span>
+        <h2>Creá cualquier viaje en minutos</h2>
+        <p>Cargá destinos, fechas y alojamientos. La app crea la estructura completa y la guarda en tu dispositivo.</p>
+        <div class="hero-actions">
+          <button class="primary" id="newTripBtn">Crear viaje</button>
+          <button class="secondary" id="loadSampleBtn">Cargar España 2026</button>
+        </div>
+      </div>
+
+      <section class="section-block">
+        <div class="section-title-row">
+          <h3>Mis viajes</h3>
+          <button class="text-btn" id="importBtn">Importar respaldo</button>
+        </div>
+        <div id="tripList" class="card-grid"></div>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </section>
+
+      <section class="section-block">
+        <h3>Qué organiza</h3>
+        <div class="feature-grid">
+          <article class="mini-card"><span>🗓️</span><b>Días</b><small>Mañana, tarde y noche.</small></article>
+          <article class="mini-card"><span>🗺️</span><b>Mapas</b><small>Enlaces directos a recorridos.</small></article>
+          <article class="mini-card"><span>☀️</span><b>Clima</b><small>Plan calor, lluvia y cansancio.</small></article>
+          <article class="mini-card"><span>👕</span><b>Outfits</b><small>Looks por actividad.</small></article>
+          <article class="mini-card"><span>💶</span><b>Presupuesto</b><small>Gastos previstos.</small></article>
+          <article class="mini-card"><span>✅</span><b>Checklist</b><small>Equipaje y documentación.</small></article>
+        </div>
+      </section>
+    </section>
+
+    <section id="builderView" class="view">
+      <div class="topbar">
+        <button class="back-btn" data-go="homeView">← Volver</button>
+        <h2>Nuevo viaje</h2>
+      </div>
+
+      <form id="tripForm" class="form-card">
+        <label>Nombre del viaje
+          <input id="tripName" required placeholder="Ej.: España 2026" />
+        </label>
+
+        <div class="two-cols">
+          <label>Fecha de inicio
+            <input id="tripStart" type="date" required />
+          </label>
+          <label>Fecha de fin
+            <input id="tripEnd" type="date" required />
+          </label>
+        </div>
+
+        <div class="two-cols">
+          <label>Viajeros
+            <input id="travelers" type="number" min="1" value="1" />
+          </label>
+          <label>Moneda
+            <select id="currency">
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="ARS">ARS ($)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Destinos y alojamientos
+          <textarea id="destinations" rows="9" required placeholder="Una línea por destino:
+Madrid | 2026-08-01 | 2026-08-04 | Petit Palace Tres Cruces
+Oviedo | 2026-08-04 | 2026-08-07 | Casa de familia
+Ibiza | 2026-08-07 | 2026-08-10 | Hostal Parque Ibiza"></textarea>
+        </label>
+        <p class="hint">Formato: Ciudad | llegada | salida | alojamiento.</p>
+
+        <button class="primary full" type="submit">Crear viaje</button>
+      </form>
+    </section>
+
+    <section id="tripView" class="view">
+      <div class="topbar">
+        <button class="back-btn" data-go="homeView">← Mis viajes</button>
+        <button class="icon-btn dark-icon" id="exportTripBtn" aria-label="Exportar">⇩</button>
+      </div>
+
+      <div id="tripHero" class="trip-hero"></div>
+
+      <nav class="tabbar" id="tripTabs">
+        <button data-tab="itinerary" class="active">Itinerario</button>
+        <button data-tab="transport">Transporte</button>
+        <button data-tab="outfits">Outfits</button>
+        <button data-tab="budget">Presupuesto</button>
+        <button data-tab="checklist">Checklist</button>
+        <button data-tab="extras">Extras</button>
+      </nav>
+
+      <div id="tabContent"></div>
+    </section>
+  </main>
+
+  <template id="dayTemplate">
+    <article class="day-card">
+      <div class="day-head">
+        <div>
+          <div class="day-date"></div>
+          <h3 class="day-city"></h3>
+        </div>
+        <button class="icon-btn dark-icon day-edit">✎</button>
+      </div>
+      <div class="timeline"></div>
+      <div class="quick-actions">
+        <button class="map-btn">Abrir mapa</button>
+        <button class="mode-btn" data-mode="heat">🥵 Calor</button>
+        <button class="mode-btn" data-mode="rain">☔ Lluvia</button>
+        <button class="mode-btn" data-mode="tired">😴 Cansado</button>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="editDialog">
+    <form method="dialog" class="dialog-card" id="editForm">
+      <div class="section-title-row">
+        <h3>Editar día</h3>
+        <button class="icon-btn dark-icon" value="cancel">✕</button>
+      </div>
+      <input type="hidden" id="editDayId" />
+      <label>Mañana<textarea id="editMorning" rows="3"></textarea></label>
+      <label>Tarde<textarea id="editAfternoon" rows="3"></textarea></label>
+      <label>Noche<textarea id="editEvening" rows="3"></textarea></label>
+      <label>Comida recomendada<input id="editFood" /></label>
+      <label>Outfit sugerido<input id="editOutfit" /></label>
+      <div class="dialog-actions">
+        <button class="secondary" value="cancel">Cancelar</button>
+        <button class="primary" id="saveDayBtn" value="default">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
